@@ -36,5 +36,9 @@ public class Borrowings {
     @Column(name = "status",nullable = false, length = 20)
     private String status;
 
+    @ManyToOne
+    @JoinColumn(name = "books_id") // Veri tabanında oluşacak sütun adı
+    private Books books;
+
 
 }

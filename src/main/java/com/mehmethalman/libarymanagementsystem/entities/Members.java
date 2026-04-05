@@ -26,7 +26,7 @@ public class Members {
 
     @Column(name = "phone", length = 20)
     private String phone;
-
+//
     @Column(name = "registered_at", nullable = false)
     private LocalTime registeredAt;
 }

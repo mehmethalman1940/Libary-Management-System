@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Entity
 @Table(name = "authors")
 @Data
@@ -28,4 +30,7 @@ public class Authors {
 
     @Column(name = "nationality", length = 100)
     private String nationality;
+
+    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Books> books;
 }

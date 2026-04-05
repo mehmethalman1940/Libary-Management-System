@@ -29,7 +29,7 @@ public class Books {
     @Column(name = "stock", nullable = false)
     private int stock = 1;
 
-    @Column(name = "author_id")
-    @JoinColumn(name = "authors.id")
-    private Long authorId;
+    @ManyToOne
+    @JoinColumn(name = "author_id", nullable = false)
+    private Authors author;
 }
