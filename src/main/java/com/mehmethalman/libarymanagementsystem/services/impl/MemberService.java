@@ -1,5 +1,6 @@
 package com.mehmethalman.libarymanagementsystem.services.impl;
 
+import com.mehmethalman.libarymanagementsystem.dto.DtoBook;
 import com.mehmethalman.libarymanagementsystem.dto.DtoMemberUI;
 import com.mehmethalman.libarymanagementsystem.dto.DtoMembers;
 import com.mehmethalman.libarymanagementsystem.entities.Members;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class MemberService implements IMembersService {
@@ -38,5 +40,25 @@ public class MemberService implements IMembersService {
         Members members1 = memberRepository.save(members);
         BeanUtils.copyProperties(members1, dtoMembers);
         return dtoMembers;
+    }
+
+    @Override
+    public void deleteMmber(Long id) {
+        Optional<Members> optionalMembers = memberRepository.findById(id);
+        if (optionalMembers.isPresent()){
+            memberRepository.delete(optionalMembers.get());
+        }
+    }
+
+    @Override
+    public DtoMembers getByIdMember(Long id) {
+        Optional<Members> optionalMembers = memberRepository.findById(id);
+        if (optionalMembers.isPresent()){
+            DtoMembers dtoMembers = new DtoMembers();
+            Members members = optionalMembers.get();
+            BeanUtils.copyProperties(members, dtoMembers);
+            return  dtoMembers;
+        }
+        return null;
     }
 }

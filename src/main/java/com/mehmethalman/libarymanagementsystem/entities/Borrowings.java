@@ -1,5 +1,6 @@
 package com.mehmethalman.libarymanagementsystem.entities;
 
+import com.mehmethalman.libarymanagementsystem.enums.BorrowingsStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,9 +24,9 @@ public class Borrowings {
     @JoinColumn(name = "books.id")
     private Long bookId;
 
-    @Column(name = "member_id")
-    @JoinColumn(name = "members.id")
-    private Long memberId;
+    @ManyToOne
+    @JoinColumn(name = "member_id")
+    private Members member;
 
     @Column(name = "borrow_date", nullable = false)
     private LocalDate browDate;
@@ -33,11 +34,12 @@ public class Borrowings {
     @Column(name = "return_date")
     private LocalDate returnDate;
 
-    @Column(name = "status",nullable = false, length = 20)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private BorrowingsStatus status;
 
     @ManyToOne
-    @JoinColumn(name = "books_id") // Veri tabanında oluşacak sütun adı
+    @JoinColumn(name = "books_id")
     private Books books;
 
 

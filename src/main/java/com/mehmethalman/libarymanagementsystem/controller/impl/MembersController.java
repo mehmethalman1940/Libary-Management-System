@@ -4,6 +4,7 @@ import com.mehmethalman.libarymanagementsystem.controller.IMembersController;
 import com.mehmethalman.libarymanagementsystem.dto.DtoMemberUI;
 import com.mehmethalman.libarymanagementsystem.dto.DtoMembers;
 import com.mehmethalman.libarymanagementsystem.services.impl.MemberService;
+import org.antlr.v4.runtime.atn.ParserATNSimulator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,5 +27,17 @@ public class MembersController implements IMembersController {
     @Override
     public DtoMembers saveMembers(@RequestBody DtoMemberUI dtoMemberUI) {
         return memberService.saveMember(dtoMemberUI);
+    }
+
+    @GetMapping(path = "/list/{id}")
+    @Override
+    public DtoMembers getByIdMembers(@PathVariable(name = "id")  Long id) {
+        return memberService.getByIdMember(id);
+    }
+
+    @DeleteMapping(path = "/delete/{id}")
+    @Override
+    public void deletedMember(@PathVariable(name = "id") Long id) {
+        memberService.deleteMmber(id);
     }
 }

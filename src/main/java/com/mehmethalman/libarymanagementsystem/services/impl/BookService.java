@@ -5,6 +5,9 @@ import com.mehmethalman.libarymanagementsystem.dto.DtoBook;
 import com.mehmethalman.libarymanagementsystem.dto.DtoBookUI;
 import com.mehmethalman.libarymanagementsystem.entities.Authors;
 import com.mehmethalman.libarymanagementsystem.entities.Books;
+import com.mehmethalman.libarymanagementsystem.expection.BaseExpection;
+import com.mehmethalman.libarymanagementsystem.expection.ErrorMessage;
+import com.mehmethalman.libarymanagementsystem.expection.MessageType;
 import com.mehmethalman.libarymanagementsystem.repository.AuthorRepository;
 import com.mehmethalman.libarymanagementsystem.repository.BookRepository;
 import com.mehmethalman.libarymanagementsystem.services.IBookService;
@@ -49,8 +52,8 @@ public class BookService implements IBookService {
         //Burası tam oturmadı
         Authors author = authorRepository.findById(dtoBookUI.getAuthorId())
                 .orElseThrow(() -> new RuntimeException("Yazar bulunamadı!"));
-
         books.setAuthor(author);
+
         Books books1 = bookRepository.save(books);
         BeanUtils.copyProperties(books1, dtoBook);
         return dtoBook;
@@ -65,6 +68,9 @@ public class BookService implements IBookService {
             BeanUtils.copyProperties(books, dtoBook);
 
             return dtoBook;
+        }
+        if (booksOptional.isEmpty()){
+            throw new BaseExpection(new ErrorMessage(MessageType.NO_RECORD_EXIST, id.toString()));
         }
         return null;
     }
