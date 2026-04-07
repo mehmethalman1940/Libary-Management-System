@@ -9,5 +9,4 @@ public class LibaryManagementSystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(LibaryManagementSystemApplication.class, args);
     }
-
 }
