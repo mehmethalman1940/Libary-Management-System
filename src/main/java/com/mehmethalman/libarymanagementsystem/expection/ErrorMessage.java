@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ErrorMessage extends RuntimeException {
+public class ErrorMessage {
 
     private MessageType messageType;
 
