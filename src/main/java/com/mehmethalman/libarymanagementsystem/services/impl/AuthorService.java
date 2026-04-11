@@ -3,6 +3,10 @@ package com.mehmethalman.libarymanagementsystem.services.impl;
 import com.mehmethalman.libarymanagementsystem.dto.DtoAuthor;
 import com.mehmethalman.libarymanagementsystem.dto.DtoAuthorUI;
 import com.mehmethalman.libarymanagementsystem.entities.Authors;
+import com.mehmethalman.libarymanagementsystem.entities.Books;
+import com.mehmethalman.libarymanagementsystem.expection.BaseExpection;
+import com.mehmethalman.libarymanagementsystem.expection.ErrorMessage;
+import com.mehmethalman.libarymanagementsystem.expection.MessageType;
 import com.mehmethalman.libarymanagementsystem.repository.AuthorRepository;
 import com.mehmethalman.libarymanagementsystem.services.IAuthorService;
 import org.springframework.beans.BeanUtils;
@@ -24,6 +28,9 @@ public class AuthorService implements IAuthorService {
 
         List<DtoAuthor> dtoAuthors = new ArrayList<>();
         List<Authors> authorsList = authorRepository.findAllAuthorsNative();
+        if (authorsList.isEmpty()) {
+            throw new BaseExpection(new ErrorMessage(MessageType.NO_RECORD_EXIST, "Sistemde kayıtlı kitap bulunamadı."));
+        }
 
         for (Authors authors: authorsList){
             DtoAuthor dtoAuthor = new DtoAuthor();
@@ -45,33 +52,30 @@ public class AuthorService implements IAuthorService {
 
     @Override
     public DtoAuthor findByIdAuthor(Long id) {
-        Optional<Authors> optionalAuthor = authorRepository.findById(id);
-
-        if (optionalAuthor.isPresent()) {
-            Authors dbAuthor = optionalAuthor.get();
-            DtoAuthor dtoAuthor = new DtoAuthor();
-            BeanUtils.copyProperties(dbAuthor, dtoAuthor);
-
-            return dtoAuthor;
-        }
-        return null;
+        Authors authors= findAuthorEntityById(id);
+        DtoAuthor dtoAuthor = new DtoAuthor();
+        BeanUtils.copyProperties(authors, dtoAuthor);
+        return dtoAuthor;
     }
 
     @Override
     public DtoAuthor findUpdateAuthor(Long id, DtoAuthorUI dtoAuthorUI) {
-        DtoAuthor dtoAuthor = new DtoAuthor();
-        Optional<Authors> optionalAuthor = authorRepository.findById(id);
-        if (optionalAuthor.isPresent()){
-            Authors authors = optionalAuthor.get();
-            authors.setFirstName(dtoAuthorUI.getFirstName());
-            authors.setLastName(dtoAuthorUI.getLastName());
-            authors.setBirthYear(dtoAuthorUI.getBirthYear());
-            authors.setNationality(dtoAuthorUI.getNationality());
+        Authors authors = findAuthorEntityById(id);
 
-            Authors dbAuthors = authorRepository.save(authors);
-            BeanUtils.copyProperties(dbAuthors, dtoAuthor);
-            return dtoAuthor;
-        }
-        return null;
+        authors.setFirstName(dtoAuthorUI.getFirstName());
+        authors.setLastName(dtoAuthorUI.getLastName());
+        authors.setBirthYear(dtoAuthorUI.getBirthYear());
+        authors.setNationality(dtoAuthorUI.getNationality());
+
+        Authors updatedAuthor = authorRepository.save(authors);
+
+        DtoAuthor dtoAuthor = new DtoAuthor();
+        BeanUtils.copyProperties(updatedAuthor, dtoAuthor);
+        return dtoAuthor;
+    }
+
+    private Authors findAuthorEntityById(Long id) {
+        return authorRepository.findById(id)
+                .orElseThrow(() -> new BaseExpection(new ErrorMessage(MessageType.NO_RECORD_EXIST, "Yazar ID: " + id)));
     }
 }

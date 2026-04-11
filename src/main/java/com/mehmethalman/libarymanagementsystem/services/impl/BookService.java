@@ -35,6 +35,9 @@ public class BookService implements IBookService {
     public List<DtoBook> getAllBooks() {
         List<DtoBook> dtoBookList = new ArrayList<>();
         List<Books> booksList = bookRepository.findAll();
+        if (booksList.isEmpty()) {
+            throw new BaseExpection(new ErrorMessage(MessageType.NO_RECORD_EXIST, "Sistemde kayıtlı kitap bulunamadı."));
+        }
         for (Books books:booksList){
             DtoBook dtoBook = new DtoBook();
             BeanUtils.copyProperties(books, dtoBook);
@@ -49,7 +52,6 @@ public class BookService implements IBookService {
         Books books = new Books();
         BeanUtils.copyProperties(dtoBookUI, books);
 
-        //Burası tam oturmadı
         Authors author = authorRepository.findById(dtoBookUI.getAuthorId())
                 .orElseThrow(() -> new RuntimeException("Yazar bulunamadı!"));
         books.setAuthor(author);
@@ -61,44 +63,35 @@ public class BookService implements IBookService {
 
     @Override
     public DtoBook getByIdBook(Long id) {
-        Optional<Books> booksOptional = bookRepository.findById(id);
-        if (booksOptional.isPresent()){
-            DtoBook dtoBook = new DtoBook();
-            Books books = booksOptional.get();
-            BeanUtils.copyProperties(books, dtoBook);
+        Books books = findBookEntityById(id);
+        DtoBook dtoBook = new DtoBook();
+        BeanUtils.copyProperties(books, dtoBook);
 
-            return dtoBook;
-        }
-        if (booksOptional.isEmpty()){
-            throw new BaseExpection(new ErrorMessage(MessageType.NO_RECORD_EXIST, id.toString()));
-        }
-        return null;
+        return dtoBook;
     }
 
     @Override
     public DtoBook updateBook(Long id, @RequestBody DtoBookUI dtoBookUI) {
-        DtoBook dtoBook = new DtoBook();
-        Optional<Books> optionalBook = bookRepository.findById(id);
-        if (optionalBook.isPresent()){
-            Books books = optionalBook.get();
-            books.setTitle(dtoBookUI.getTitle());
-            books.setIsbn(dtoBookUI.getIsbn());
-            books.setStock(dtoBookUI.getStock());
-            books.setPublishedYear(dtoBookUI.getPublishedYear());
+        Books books = findBookEntityById(id);
 
-            Books books1 = bookRepository.save(books);
-            BeanUtils.copyProperties(books1, dtoBook);
-            return dtoBook;
-        }
-        return null;
+        books.setTitle(dtoBookUI.getTitle());
+        books.setIsbn(dtoBookUI.getIsbn());
+        books.setStock(dtoBookUI.getStock());
+        books.setPublishedYear(dtoBookUI.getPublishedYear());
+
+        Books updatedBook = bookRepository.save(books);
+
+        DtoBook dtoBook = new DtoBook();
+        BeanUtils.copyProperties(updatedBook, dtoBook);
+
+        return dtoBook;
     }
 
     @Override
     public void deleteBook(Long id) {
-        Optional<Books> booksOptional = bookRepository.findById(id);
-        if (booksOptional.isPresent()){
-            bookRepository.delete(booksOptional.get());
-        }
+        Books books = findBookEntityById(id);
+
+        bookRepository.delete(books);
     }
 
     @Override
@@ -111,5 +104,10 @@ public class BookService implements IBookService {
             dtoBookList.add(dtoBook);
         }
         return dtoBookList;
+    }
+
+    private Books findBookEntityById(Long id) {
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new BaseExpection(new ErrorMessage(MessageType.NO_RECORD_EXIST, id.toString())));
     }
 }
